@@ -1,26 +1,78 @@
 @import "tailwindcss";
 
+/* ============================================================
+   PUSAT WARNA: ubah nilai di sini, seluruh halaman ikut berubah
+   ============================================================ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Latar */
+  --page: #edefff;          /* latar seluruh halaman */
+  --nav: #ffffff;           /* navbar / sidebar */
+  --card: #ffffff;          /* kartu, daftar, dan kolom form */
+
+  /* Garis */
+  --line: #d6ffd5;          /* garis tepi kartu dan pemisah */
+  --field-line: #9ca3af;    /* garis tepi kolom form */
+
+  /* Teks */
+  --text: #171717;          /* teks utama */
+  --muted: #4b5563;         /* teks keterangan */
+
+  /* Warna utama (oranye) */
+  --accent: #31c531;        /* tombol dan kartu kalori */
+  --accent-hover: #0ba936;  /* tombol saat disorot kursor */
+  --accent-text: #12c20c;   /* angka dan menu aktif  */
+  --accent-soft: #edf9ff;   /* latar menu aktif dan kotak estimasi */
+  --on-accent: #ffffff;     /* teks di atas warna utama */
+  --track: #2d2c2c;         /* jalur progress bar */
+
+  /* Status */
+  --ok-bg: #f0fdf4;
+  --ok-line: #86efac;
+  --ok-text: #166534;
+  --danger: #b91c1c;
+
+  /* Grafik */
+  --chart-soft: #d9eef9;    /* latar kotak ilustrasi grafik (krem persik) */
+  --chart-1: #f97316;       /* lingkaran/batang oranye */
+  --chart-2: #b7832a;       /* lingkaran zaitun */
+  --chart-3: #5f8f2f;       /* lingkaran/batang hijau */
+  --chart-area: #86d0a0;    /* isi grafik area (hijau mint) */
+  --chart-line: #2f8f5b;    /* garis tepi grafik area */
+  --chart-sun: #fdba74;     /* penanda "matahari" hari ini */
 }
 
+/* Daftarkan ke Tailwind agar bisa dipakai sebagai class
+   (bg-page, bg-nav, bg-card, text-main, text-muted, dst.) */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-page: var(--page);
+  --color-nav: var(--nav);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-field-line: var(--field-line);
+  --color-main: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-track: var(--track);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-line: var(--ok-line);
+  --color-ok-text: var(--ok-text);
+  --color-danger: var(--danger);
+  --color-chart-soft: var(--chart-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-area: var(--chart-area);
+  --color-chart-line: var(--chart-line);
+  --color-chart-sun: var(--cart-sun);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--page);
+  color: var(--text);
   font-family: Arial, Helvetica, sans-serif;
 }

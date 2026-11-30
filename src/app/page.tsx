@@ -1,69 +1,107 @@
-import Image from "next/image";
+import Link from "next/link";
+import StatCard from "@/components/StatCard";
+import ChartCard from "@/components/charts/ChartCard";
+import MacroBubbles from "@/components/charts/MacroBubbles";
+import ProteinAreaChart from "@/components/charts/ProteinAreaChart";
+import WaterBarChart from "@/components/charts/WaterBarChart";
+import { targets, todayEntries, waterToday, weeklyHistory } from "@/data/dummy";
 
-export default function Home() {
+export default function Beranda() {
+  const totalKcal = todayEntries.reduce((sum, e) => sum + e.kcal, 0);
+  const totalProtein = todayEntries.reduce((sum, e) => sum + e.protein, 0);
+  const totalCarbs = todayEntries.reduce((sum, e) => sum + e.carbs, 0);
+  const totalFat = todayEntries.reduce((sum, e) => sum + e.fat, 0);
+  const percent = Math.min(100, Math.round((totalKcal / targets.kcal) * 100));
+
+  const urutanHari = [...weeklyHistory].reverse();
+  const dataProtein = urutanHari.map((d) => ({ label: d.day.slice(0, 3), value: d.protein }));
+  const dataAir = urutanHari.map((d) => ({ label: d.day.slice(0, 3), value: d.water }));
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="space-y-6">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Hari ini</h1>
+          <p className="text-sm text-muted">Pantau asupan nutrisi Anda.</p>
+        </div>
+        <Link
+          href="/tambah"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-accent px-5 font-semibold text-on-accent hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2"
+        >
+          + Tambah Makanan
+        </Link>
+      </header>
+
+      <section aria-labelledby="ringkasan" className="space-y-3">
+        <h2 id="ringkasan" className="sr-only">Ringkasan nutrisi</h2>
+        <div className="rounded-xl bg-accent p-5 text-on-accent">
+          <p className="text-3xl font-bold">{totalKcal.toLocaleString("id-ID")} kkal</p>
+          <p className="text-sm">dari target {targets.kcal.toLocaleString("id-ID")} kkal</p>
+          <div
+            role="progressbar"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Progres kalori harian"
+            className="mt-3 h-2 rounded-full bg-track"
+          >
+            <div className="h-2 rounded-full bg-on-accent" style={{ width: `${percent}%` }} />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <StatCard label="Protein" value={`${totalProtein} g`} hint={`Target ${targets.protein} g`} />
+          <StatCard label="Air" value={`${waterToday} gelas`} hint={`Target ${targets.water} gelas`} />
+          <StatCard label="Makanan dicatat" value={`${todayEntries.length}`} />
+        </div>
+      </section>
+
+      <section aria-labelledby="statistik">
+        <h2 id="statistik" className="mb-3 text-lg font-semibold">Statistik</h2>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <ChartCard
+            title="Komposisi makro"
+            description="Perbandingan karbohidrat, protein, dan lemak hari ini."
+          >
+            <MacroBubbles carbs={totalCarbs} protein={totalProtein} fat={totalFat} />
+          </ChartCard>
+
+          <ChartCard
+            title="Tren protein"
+            description={`Hari ini ${totalProtein} g dari target ${targets.protein} g.`}
+          >
+            <ProteinAreaChart data={dataProtein} target={targets.protein} />
+          </ChartCard>
+
+          <ChartCard
+            title="Target hidrasi"
+            description={`Hari ini ${waterToday} dari ${targets.water} gelas.`}
+          >
+            <WaterBarChart data={dataAir} target={targets.water} />
+          </ChartCard>
+        </div>
+      </section>
+
+      <section aria-labelledby="catatan">
+        <h2 id="catatan" className="mb-3 text-lg font-semibold">Catatan hari ini</h2>
+        {todayEntries.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-line p-6 text-center text-muted">
+            Belum ada makanan dicatat. Mulai dengan menekan "Tambah Makanan".
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        ) : (
+          <ul className="divide-y divide-line rounded-xl border border-line bg-card">
+            {todayEntries.map((e) => (
+              <li key={e.id} className="flex items-center justify-between p-4">
+                <div>
+                  <p className="font-medium text-main">{e.foodName}</p>
+                  <p className="text-sm text-muted">{e.portion} porsi • {e.time}</p>
+                </div>
+                <p className="font-semibold text-accent-text">{e.kcal} kkal</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
